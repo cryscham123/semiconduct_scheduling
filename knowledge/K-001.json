@@ -1,0 +1,21 @@
+{
+  "id": "K-001",
+  "type": "DesignTopic",
+  "scope": "유연 잡숍 스케줄링(FJSP)을 기반으로 여러 생산 환경에서 스케줄을 비교하는 시뮬레이터를 설계한다. 작업(Job), 공정(Operation), 설비(Machine)를 공통 용어로 쓰고 반도체 제조를 주요 적용 사례로 둔다. 아래 항목은 초기 설계와 미결 질문을 정리한 것이다.",
+  "asOf": "2026-12-23",
+  "properties": {
+    "status": "설계 목표",
+    "topics": [
+      "FJSP",
+      "Job",
+      "Operation",
+      "Machine"
+    ]
+  },
+  "evidence": [
+    "S-001",
+    "S-002"
+  ],
+  "confidence": "범용성을 유지하려는 명명 의도와 초기 모델의 범위를 함께 확인했다.",
+  "relations": {}
+}

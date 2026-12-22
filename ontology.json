@@ -1,1 +1,19 @@
-{"types": {}, "relations": {}}
+{
+  "types": {
+    "DesignTopic": {
+      "status": {
+        "type": "string"
+      },
+      "topics": {
+        "type": "strings"
+      }
+    }
+  },
+  "relations": {
+    "dependsOn": {
+      "from": "DesignTopic",
+      "to": "DesignTopic",
+      "required": false
+    }
+  }
+}
