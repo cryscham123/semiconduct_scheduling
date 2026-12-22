@@ -11,6 +11,7 @@
 | 팀 작업 시작·재개 | [team-pull](.agents/skills/team-pull/SKILL.md)로 최신 main, 검토 요청과 회신, 열린 목표와 업무, Projects의 AI Suggest와 진행 상태를 확인한다. 미결 제안 중 현재 작업에 영향을 주는 것부터 검토하고 [team-task](.agents/skills/team-task/SKILL.md)로 착수 조건을 확인한다. |
 | 목표 합의·변경 또는 업무 제안 | [team-task](.agents/skills/team-task/SKILL.md)에서 Milestone의 성공 기준과 근거를 확인한다. 빠진 업무는 AI Suggest에 초안으로 제안하고 팀이 채택하면 Issue로 전환한다. |
 | 새로운 사실을 검증했거나 재현하던 문제가 해결됨 | [team-knowledge](.agents/skills/team-knowledge/SKILL.md)로 재사용할 가치와 기존 근거를 확인한다. 조건·관찰·검증 결과를 한 번만 정리한다. |
+| 설명할 지식이 쌓이거나 문서의 근거가 변경됨 | [문서 작성 절차](.agents/skills/team-knowledge/SKILL.md#사람이-읽는-wiki-문서)로 독자의 질문에 맞는 양식을 고르고 관련 문서를 같은 PR에서 검토한다. |
 | 기존 기준과 다른 결과가 나오거나 다른 사람과 업무가 겹침 | [team-lint](.agents/skills/team-lint/SKILL.md)로 적용 조건과 실제 충돌을 대조한다. 충돌 부분만 멈추고 [team-task](.agents/skills/team-task/SKILL.md)로 조율한다. 독립적인 부분은 계속한다. |
 | 관련 PR·근거·담당 범위 변경을 발견했거나 다음 산출물에 착수함 | [team-pull](.agents/skills/team-pull/SKILL.md)로 관련 변경과 새 요청을 확인한다. 위임 범위에서 답하고 판단이 필요한 쟁점만 사용자에게 제시한다. |
 | 맡은 결과가 완료 조건을 충족할 때 | 별도 완료 요청을 기다리지 않고 [team-task](.agents/skills/team-task/SKILL.md)로 시작 이후 기준과 증거를 재검증한다. 허용된 범위 안에서 완료 처리한다. |
@@ -43,7 +44,7 @@ python3 -B viewer/build.py --output "$TEMP_DIR/team-wiki-preview.html"
 
 Python 3.10 이상을 사용한다. TEMP_DIR은 프로젝트 밖의 비어 있는 개인 임시 폴더로 지정한다. 표시 이름은 team-wiki-name.txt에 둔다. GitHub 조회는 `--github OWNER/REPO`를 추가한다. 오프라인에서는 `--issues`에 number, state, body, blocked_by(선행 번호 배열), 선택 항목 milestone(GitHub의 number, title, state, due_on, description)을 담은 배열, `--pulls`에 number, merged_at, base.ref, body를 담은 배열의 파일 경로를 준다. 결과는 공개 폴더 밖에 저장한다.
 
-공개 저장소의 GitHub 설정을 적용하면 Pages에 출처 본문과 지식을 포함한 그래프를 게시한다. GitHub Wiki에는 지식의 설명과 근거, 병합된 결정을 모아 보여 준다. 첫 페이지가 없으면 Home을 한 번 저장한다. 자동 영역 밖의 수기 본문은 유지한다. 각각 TEAM_WIKI_PAGES, TEAM_WIKI_SYNC 저장소 변수로 갱신을 제어한다.
+공개 저장소의 GitHub 설정을 적용하면 Pages에 출처 본문과 지식을 포함한 그래프를 게시한다. GitHub Wiki의 Home은 문서와 결정 이력을 안내한다. 팀원 AI가 [여섯 양식](.agents/skills/team-knowledge/templates)에서 골라 `wiki-pages/`에 설명을 엮는다. [작성과 검토 절차](.agents/skills/team-knowledge/SKILL.md#사람이-읽는-wiki-문서)에 따라 같은 PR에서 근거까지 확인한다. 첫 페이지가 없으면 Home을 한 번 저장한다. 자동 영역 밖의 수기 본문은 유지한다. 각각 TEAM_WIKI_PAGES, TEAM_WIKI_SYNC 저장소 변수로 갱신을 제어한다.
 
 ## 개인 기록
 
