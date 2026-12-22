@@ -30,7 +30,7 @@ def managed(current, content):
     return before + block + tail.partition(END)[2]
 
 
-TEMPLATES = ("Overview", "Requirements", "Domain", "Design", "Research", "Guide")
+TEMPLATES = ("Overview", "Resources", "Requirements", "Domain", "Design", "Research", "Guide")
 TEMPLATE_DIR = Path(__file__).resolve().parents[1] / ".agents/skills/team-knowledge/templates"
 SLUG = r"(?:" + "|".join(TEMPLATES) + r")(?:-[a-z0-9]+)*"
 OWNED = "<!-- team-wiki:document -->"
@@ -53,7 +53,16 @@ def articles(root, base, code, docs, nodes, flags, changed=()):
         template = TEMPLATE_DIR / f"{kind}.md"
         if template.is_symlink() or not template.is_file():
             raise ValueError(f"Wiki 양식 경로 확인 {template.name}")
-        label = template.read_text(encoding="utf-8").splitlines()[0][2:]
+        layout = template.read_text(encoding="utf-8")
+        label = layout.splitlines()[0][2:]
+        fields = re.findall(r"^## (.+?) \| K-번호$", layout, re.M)
+        check(len(fields) == len(set(fields)) == 6, f"{template.name} 양식 항목 확인")
+        inventories = {}
+        if kind == "Resources":
+            for field, part in zip(fields[:2], re.split(r"^## ", layout, flags=re.M)[1:]):
+                columns = [line for line in part.splitlines() if line.startswith("|")]
+                check(len(columns) == 2, f"{template.name} {field} 목록 머리글 확인")
+                inventories[field] = columns
         text = path.read_text(encoding="utf-8").strip()
         check("<!--" not in text and not re.search(r"^# ", text[1:], re.M), f"{path.name} 초안 표시 확인")
         lead, *sections = re.split(r"^## ", text, flags=re.M)
@@ -61,8 +70,14 @@ def articles(root, base, code, docs, nodes, flags, changed=()):
         summary = summary.strip()
         check(title.startswith("# ") and title[2:].strip() and summary and "\n" not in summary
               and sections, f"{path.name} 제목과 소개, 본문 확인")
-        body = [OWNED, f"[문서 목록]({base}/wiki) · {plain(label)}", "",
-                f"# {plain(title[2:])}", "", plain(summary), ""]
+        check(not title.rstrip().endswith(("?", "？")), f"{path.name} 문서 제목은 명사형으로 작성하세요")
+        check([part.partition(" | ")[0] for part in sections] == fields,
+              f"{path.name} 항목과 순서 확인 · {', '.join(fields)}")
+        body = [OWNED, f"[문서 목록]({base}/wiki)", "", f"# {plain(title[2:])}", "",
+                "| 항목 | 내용 |", "| --- | --- |"]
+        details: list[str] = []
+        citations = ["| 항목 | 관련 지식 및 상태 |", "| --- | --- |"]
+        number = 0
         sources = set()
         keys: set[str] = set()
         for section in sections:
@@ -75,7 +90,20 @@ def articles(root, base, code, docs, nodes, flags, changed=()):
             keys.update(ids)
             links = []
             warnings: list[str] = []
-            body += ["## " + plain(heading), ""]
+            value, _, detail = prose.strip().partition("\n")
+            check(value.strip() and "{{" not in value and "}}" not in value,
+                  f"{path.name} {heading} 요약값 확인")
+            check(not detail.strip() or detail.startswith("\n"), f"{path.name} {heading} 요약 다음에 빈 줄 필요")
+            if heading in inventories:
+                table = detail.strip().splitlines()
+                header_rows = inventories[heading]
+                width = header_rows[0].count("|") - 1
+                check((not table and value in ("미확인", "없음")) or
+                      (len(table) >= 3 and table[:2] == header_rows and
+                       all(row.startswith("|") and row.endswith("|") and row.count("|") == width + 1
+                           and all(cell.strip() for cell in row.split("|")[1:-1]) for row in table[2:])),
+                      f"{path.name} {heading} 목록 양식 확인")
+            body.append(f"| **{plain(heading)}** | {plain(value)} |")
             for key in ids:
                 doc = docs[key]
                 sources.update(doc["evidence"])
@@ -84,13 +112,17 @@ def articles(root, base, code, docs, nodes, flags, changed=()):
                 links.append(link + (f" {plain(status)}" if status else ""))
                 for ref in [key, *doc["evidence"]]:
                     warnings.extend(f"{ref} · {note}" for note in flags.get(ref, []))
-                prose = prose.replace("{{" + key + "}}", plain(doc["scope"]))
-            check(prose.strip() and "{{" not in prose and "}}" not in prose,
-                  f"{path.name} 빈 절 또는 본문 참조 확인 {header}")
-            if warnings:
-                body += ["> **근거 확인 필요** " + " / ".join(dict.fromkeys(warnings)), ""]
-            body += [prose.strip(), "", " · ".join(links), ""]
-        body += ["## 근거 자료", ""]
+                detail = detail.replace("{{" + key + "}}", plain(doc["scope"]))
+            check("{{" not in detail and "}}" not in detail, f"{path.name} 본문 참조 확인 {header}")
+            citations.append(f"| {plain(heading)} | {' · '.join(links)} |")
+            if detail.strip() or warnings:
+                number += 1
+                details += ["", f"## {number}. {plain(heading)}", ""]
+                if warnings:
+                    details += ["> **근거 확인 필요** " + " / ".join(dict.fromkeys(warnings)), ""]
+                if detail.strip():
+                    details.append(detail.strip())
+        body += details + ["", "## 항목별 근거", "", *citations, "", "### 원자료", ""]
         for source in sorted(sources):
             body.append(f"- [{source} · {plain(nodes[source]['title'])}]({code}sources/{source}.md)")
         touched = (keys | sources).intersection(changed)
@@ -159,11 +191,11 @@ def pages(root, repo, pulls, site="", changed=()):
     articles_by_slug = articles(root, base, code + prefix, docs, nodes, flags, changed)
     result = {}
     if articles_by_slug:
-        out += ["### 어디부터 읽을까?", "", "| 문서 | 읽고 나면 알 수 있는 것 |", "| --- | --- |"]
+        out += ["### 문서 목록", "", "| 순서 | 문서 | 주요 내용 |", "| ---: | --- | --- |"]
         covered = set()
-        for slug, (_, heading, intro, keys, body) in articles_by_slug.items():
+        for position, (slug, (_, heading, intro, keys, body)) in enumerate(articles_by_slug.items(), 1):
             url = f"{base}/wiki/{slug}"
-            out.append(f"| [{plain(heading)}]({url}) | {plain(intro)} |")
+            out.append(f"| {position:02} | [{plain(heading)}]({url}) | {plain(intro)} |")
             covered.update(keys)
             result[slug] = "\n".join(body)
         entities = [n for n in entities if n["id"] not in covered]
