@@ -38,7 +38,7 @@ python3 -B viewer/build.py --output "$TEMP_DIR/team-wiki-preview.html"
 
 Python 3.10 이상을 사용한다. TEMP_DIR은 프로젝트 밖의 비어 있는 개인 임시 폴더로 지정한다. 표시 이름은 team-wiki-name.txt에 둔다. GitHub 조회는 `--github OWNER/REPO`를 추가한다. 오프라인에서는 `--issues`에 number, state, body, blocked_by(선행 번호 배열)를 담은 배열, `--pulls`에 number, merged_at, base.ref, body를 담은 배열의 파일 경로를 준다. 결과는 공개 폴더 밖에 저장한다.
 
-기본 브랜치 병합 후 자동 배포하려면 공개 범위를 확인하고 GitHub Pages 게시 원본을 GitHub Actions로 설정한 뒤 저장소 변수 TEAM_WIKI_PAGES를 true로 지정한다. Team wiki checks를 기본 브랜치에서 실행하고 배포 결과가 돌려준 실제 URL을 사용한다. 배포 HTML에는 이 프로젝트의 출처 본문과 지식이 들어간다.
+공개 저장소의 GitHub 설정을 적용하면 Pages에 출처 본문과 지식을 포함한 그래프를 게시한다. GitHub Wiki에는 지식의 설명과 근거, 병합된 결정을 모아 보여 준다. 첫 페이지가 없으면 Home을 한 번 저장한다. 자동 영역 밖의 수기 본문은 유지한다. 각각 TEAM_WIKI_PAGES, TEAM_WIKI_SYNC 저장소 변수로 갱신을 제어한다.
 
 ## 개인 기록
 

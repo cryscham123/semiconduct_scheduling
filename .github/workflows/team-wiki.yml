@@ -6,6 +6,7 @@ on:
   push:
     branches: ['main']
   workflow_dispatch:
+  gollum:
 
 permissions:
   contents: read
@@ -48,10 +49,10 @@ jobs:
           echo '### 변경 영향' >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/- /' "$RUNNER_TEMP/report" >> "$GITHUB_STEP_SUMMARY"
       - name: Prepare public HTML only
-        if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'gollum'
         run: install -Dm644 dist/index.html "$RUNNER_TEMP/pages/index.html"
       - name: Package GitHub Pages site
-        if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'gollum'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ${{ runner.temp }}/pages
@@ -59,7 +60,7 @@ jobs:
   deploy:
     name: Deploy 3D graph
     needs: wiki
-    if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'gollum'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -75,3 +76,50 @@ jobs:
       - name: Publish verified HTML
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  wiki_home:
+    name: Update GitHub Wiki
+    needs: wiki
+    if: vars.TEAM_WIKI_SYNC == 'true' && github.event.repository.visibility == 'public' && github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+      pages: read
+    concurrency:
+      group: wiki-home
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Refresh the generated section only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GRAPH_ENABLED: ${{ vars.TEAM_WIKI_PAGES }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          repo="$GITHUB_REPOSITORY"
+          url="https://github.com/$repo.wiki.git"
+          dest="$RUNNER_TEMP/team-wiki"
+          if ! git clone --depth 1 "$url" "$dest"; then
+            echo "::error::Wiki Home을 먼저 저장하고 Actions 쓰기 권한을 확인하세요. https://github.com/$repo/wiki/_new"
+            exit 1
+          fi
+          site=""
+          if [[ "$GRAPH_ENABLED" == true ]]; then
+            site=$(gh api "repos/$repo/pages" --jq .html_url)
+          fi
+          python3 -B -m engine.wiki_home --repo "$repo" --home "$dest/Home.md" --site "$site"
+          cd "$dest"
+          git add -- Home.md
+          if git diff --cached --quiet; then exit 0; fi
+          if [[ "$(gh api "repos/$repo/commits/$GITHUB_REF_NAME" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is available. Skipping stale Wiki update."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh project knowledge and decisions'
+          git push origin HEAD
