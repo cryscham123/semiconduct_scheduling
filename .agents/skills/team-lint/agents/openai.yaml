@@ -1,0 +1,4 @@
+interface:
+  display_name: "팀 지식 검토"
+  short_description: "근거와 반례, 의미 중복, 관련 업무의 변경 영향을 검토합니다."
+  default_prompt: "$team-lint 이 변경 제안의 출처, 중복, 반례와 영향을 검토해 줘."

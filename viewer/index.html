@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>지식 그래프</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#a0afff" stroke-width="1.6" aria-hidden="true"><path d="M16 3 28 10 28 23 16 29 4 22 4 10Z M4 10 16 17 28 10M16 17V29M16 3V10M4 22 10 19M28 23 22 19"/><g fill="#c1caff" stroke="none"><circle cx="16" cy="17" r="3.5"/><circle cx="16" cy="3.5" r="2.5"/><circle cx="4" cy="22" r="2.5"/><circle cx="28" cy="23" r="2.5"/></g></svg>지식 그래프</div>
+  <span class="divider"></span>
+  <label class="pick"><select id="project" aria-label="프로젝트 선택"></select><span data-i="down"></span></label>
+  <div class="search">
+    <span data-i="search"></span><input id="query" placeholder="노드 검색" autocomplete="off" aria-label="노드 검색" aria-controls="hits"><kbd>/</kbd>
+    <div id="hits" hidden></div>
+  </div>
+  <button id="help" data-i="help" title="사용법" aria-label="사용법"></button>
+  <button id="full" data-i="full" title="전체 화면" aria-label="전체 화면"></button>
+</header>
+<main>
+ <section id="scene" aria-label="그래프 탐색">
+   <canvas id="map" tabindex="0" aria-label="방향키로 회전, 더하기와 빼기로 확대 및 축소, 슬래시로 노드 검색"></canvas>
+   <div id="bar"><div id="filters"></div>
+     <div id="dims" class="group"><button id="flat">2D</button><button id="space" aria-pressed="true">3D</button></div>
+   </div>
+   <div id="note" hidden></div>
+   <div id="stats" aria-live="polite"></div>
+   <div id="navigation" class="group">
+    <button id="minus" data-i="minus" aria-label="축소" title="축소"></button><button id="zoom" title="확대 배율 초기화">100%</button><button id="plus" data-i="plus" aria-label="확대" title="확대"></button>
+    <span></span><button id="spin" aria-label="자동 회전" title="자동 회전" aria-pressed="false"></button>
+    <button id="fit" data-i="fit" title="화면 맞춤 (F)" aria-label="화면 맞춤"></button>
+    <button id="home" data-i="home" title="처음 보기 (R)" aria-label="처음 보기"></button>
+   </div>
+   <button id="open" data-i="panel" aria-label="상세 열기" title="상세 열기" hidden></button>
+   <button id="mobile" hidden></button>
+ </section>
+ <aside id="panel" aria-label="노드 상세">
+  <div class="rail"><span data-i="panel"></span>노드 상세<div class="spacer"></div><button id="back" data-i="back" title="이전 노드" aria-label="이전 노드"></button><button id="close" data-i="close" title="패널 닫기" aria-label="패널 닫기"></button></div>
+  <article id="detail"></article>
+ </aside>
+</main>
+<dialog id="manual">
+ <form method="dialog"><button data-i="close" aria-label="닫기"></button></form>
+ <h2>그래프 탐색</h2>
+ <p>노드를 선택하면 근거와 직접 연결된 항목을 볼 수 있어요. 상세 패널에서 다른 노드로 이동하거나 변경이 미치는 범위를 살펴보세요.</p>
+ <dl><dt>드래그</dt><dd>3D 회전 · 2D 이동</dd><dt>Shift + 드래그</dt><dd>화면 이동</dd><dt>휠 또는 두 손가락</dt><dd>확대 및 축소</dd><dt>두 번 클릭</dt><dd>선택한 노드로 이동</dd><dt>/</dt><dd>검색 · 전체 목록</dd><dt>F / R</dt><dd>화면 맞춤 / 처음 보기</dd><dt>Esc</dt><dd>검색이나 강조 모드 닫기</dd></dl>
+ <p>그래프는 생성 시점의 데이터입니다. 예제의 결정과 업무는 가상 기록입니다.</p>
+</dialog>
+<script id="payload" type="application/json">/* DATA */</script>
+<script>/* SCRIPT */</script>
+</body></html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "팀 지식 등록"
+  short_description: "발견한 사실과 검증한 해결법을 선별하고 허용 범위에서 기록합니다."
+  default_prompt: "$team-knowledge 공유를 허용한 자료에서 근거와 지식을 찾아 제안으로 정리해 줘."

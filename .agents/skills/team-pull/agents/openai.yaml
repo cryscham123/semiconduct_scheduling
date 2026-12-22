@@ -1,0 +1,4 @@
+interface:
+  display_name: "팀 요청 확인"
+  short_description: "작업 시작과 진행 중, 완료 직전에 검토 요청과 회신을 확인합니다."
+  default_prompt: "$team-pull 오늘 처리할 검토 요청과 회신, 진행할 수 있는 업무를 확인해 줘."

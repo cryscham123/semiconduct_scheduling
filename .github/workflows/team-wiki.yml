@@ -1,0 +1,77 @@
+name: Team wiki checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check project schema and regression tests
+        run: |
+          python3 -B engine/wiki.py lint
+          node --check viewer/graph.js
+      - name: Build standalone 3D explorer
+        env:
+          GRAPH_PROJECT_NAME: ${{ vars.GRAPH_PROJECT_NAME }}
+        run: python3 -B viewer/build.py --project . --name "$GRAPH_PROJECT_NAME"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: knowledge-graph-3d
+          path: dist/index.html
+          if-no-files-found: error
+      - name: Show domain graph
+        run: python3 -B engine/wiki.py graph >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare properties and read native GitHub links
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          python3 -B engine/wiki.py impact --base "$BASE_SHA" --github "$GITHUB_REPOSITORY" \
+            --proposal-event "$GITHUB_EVENT_PATH" | tee "$RUNNER_TEMP/report"
+          echo '### 변경 영향' >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/- /' "$RUNNER_TEMP/report" >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare public HTML only
+        if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: install -Dm644 dist/index.html "$RUNNER_TEMP/pages/index.html"
+      - name: Package GitHub Pages site
+        if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/pages
+
+  deploy:
+    name: Deploy 3D graph
+    needs: wiki
+    if: vars.TEAM_WIKI_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish verified HTML
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

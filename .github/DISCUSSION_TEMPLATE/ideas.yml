@@ -1,0 +1,14 @@
+title: "[제안] "
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 제안이나 질문
+      description: 발견한 문제, 아이디어, 아직 확인하지 못한 가설을 자유롭게 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 함께 살펴볼 기록
+      description: 관련 지식 ID, 기존 결정, 업무 또는 공개할 수 있는 자료가 있으면 적어 주세요.

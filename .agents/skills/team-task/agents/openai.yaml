@@ -1,0 +1,4 @@
+interface:
+  display_name: "팀 업무 관리"
+  short_description: "업무의 착수와 보류, 재개, 완료 시점에 필요한 기준을 확인합니다."
+  default_prompt: "$team-task 담당 업무의 근거가 시작 이후 바뀌었는지 확인하고 완료 가능 여부를 알려 줘."
