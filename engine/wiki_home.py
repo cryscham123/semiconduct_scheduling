@@ -45,7 +45,7 @@ def render(root, repo, pulls, site=""):
     nodes = {n["id"]: n for n in data["nodes"]}
     entities = [n for n in nodes.values() if n["kind"] == "entity"]
     decisions = [n for n in nodes.values() if n["kind"] == "decision"]
-    nav = [f"[저장소]({base})", f"[업무]({base}/issues)", f"[변경 제안]({base}/pulls)"]
+    nav = [f"[저장소]({base})", f"[목표]({base}/milestones)", f"[업무]({base}/issues)", f"[변경 제안]({base}/pulls)"]
     if site:
         if not re.fullmatch(r"https?://[^\s<>()]+", site):
             raise ValueError("Pages URL 확인")

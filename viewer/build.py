@@ -17,7 +17,7 @@ def snapshot(root, name, issues=None, pulls=None, *, sample=False):
     if pulls is not None:
         pulls = [pr for pr in pulls if pr.get("merged_at") and pr["base"]["ref"] == gh.DEFAULT_BRANCH
                  and wiki.project_pull(root, pr, graph)]
-    gh.attach(graph, root, pulls, issues)
+    objectives = gh.attach(graph, root, pulls, issues)
     schema = model.parse((root / "ontology.json").read_text(encoding="utf-8"))
     label_file = root / "labels.json"
     labels = {}
@@ -60,6 +60,14 @@ def snapshot(root, name, issues=None, pulls=None, *, sample=False):
             for ref in sorted(graph[key]):
                 link(ref, key, "판단 근거")
 
+    for key, goal in sorted(objectives.items()):
+        description = goal.get("description") or ""
+        add(key, "objective", goal.get("title") or key, state=goal.get("state"),
+            text=description, due=(goal.get("due_on") or "")[:10],
+            missing=sorted(gh.evidence(description) - graph.keys()))
+        for ref in sorted(graph[key]):
+            link(ref, key, "목표 근거")
+
     tasks = {int(i["number"]): i for i in issues or [] if "pull_request" not in i}
     for number, issue in sorted(tasks.items()):
         key = f"#{number}"
@@ -69,6 +77,8 @@ def snapshot(root, name, issues=None, pulls=None, *, sample=False):
             missing=sorted(refs - graph.keys()))
         for ref in sorted(refs & graph.keys()):
             link(ref, key, "업무 근거")
+        if issue.get("milestone") is not None:
+            link(gh.objective_id(issue["milestone"]), key, "목표에 속한 업무")
         blockers = set(issue.get("blocked_by", [])) & tasks.keys()
         for prior in sorted(blockers):
             link(f"#{prior}", key, "선행 업무")
@@ -77,7 +87,7 @@ def snapshot(root, name, issues=None, pulls=None, *, sample=False):
         key = f"#{number}"
         graph[key] = set()
         if issue.get("state") == "open":
-            graph[key].update(gh.issue_refs(issue) & graph.keys())
+            graph[key].update(gh.task_refs(issue) & graph.keys())
             graph[key].update(f"#{n}" for n in issue.get("blocked_by", [])
                               if n in tasks and tasks[n].get("state") == "open")
     return dict(name=name, sample=sample, nodes=nodes, links=links,

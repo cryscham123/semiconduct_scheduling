@@ -1,8 +1,8 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const projects = JSON.parse($("payload").textContent);
-const colors = {entity:"#8c9aff",field:"#6ed9d3",source:"#ffbf78",decision:"#e798ed",task:"#9ed580"};
-const types = {entity:"지식",field:"속성",source:"출처",decision:"결정",task:"업무"};
+const colors = {entity:"#8c9aff",field:"#6ed9d3",source:"#ffbf78",decision:"#e798ed",objective:"#ff8f92",task:"#9ed580"};
+const types = {entity:"지식",field:"속성",source:"출처",decision:"결정",objective:"목표",task:"업무"};
 const icons = {
   play:"M6 4 20 12 6 20Z",pause:"M8 5V19M16 5V19",
   search:"M20 20l-5-5 M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0",
@@ -47,7 +47,7 @@ let nodes,edges,index,project,selected,hover,historyIds,kindFilter,mode,coords=[
 let W=1,H=1,yaw=0,pitch=0,zoom=1,offsetX=0,offsetY=0,flat=false,frame=0;
 let displayed=new Set(),affected=new Set(),neighbors=new Set();
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
-const radius={entity:13,field:5,source:8.5,task:8,decision:9};
+const radius={entity:13,field:5,source:8.5,objective:11,task:8,decision:9};
 
 // Match screen distances to shortest paths. Nearby nodes form legible clusters
 // before adding depth, without storing coordinates in the knowledge records.
@@ -247,7 +247,7 @@ function detail(){
   if(p.text)d.append(el("div","body "+p.kind,p.text));
   const dl=el("dl");
   function add(k,v){if(v)dl.append(el("dt","",k),el("dd","",v));}
-  add("유형",p.type);add("기준일",p.date);add("값",value(p));add("상태",p.state?(p.state==="closed"?"닫힘":"열림"):null);
+  add("유형",p.type);add("기준일",p.date);add("기한",p.due);add("값",value(p));add("상태",p.state?(p.state==="closed"?"닫힘":"열림"):null);
   add("미등록 참조",p.missing?.join(", "));if(dl.children.length)d.append(dl);
 
   const actions=el("div","actions");d.append(actions);

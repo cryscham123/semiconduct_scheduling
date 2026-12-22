@@ -15,10 +15,27 @@ DECISION = r"PR-[1-9][0-9]*/[a-z][a-z0-9-]*"
 LEGACY = r"D-[0-9]{3,}"
 
 
-def issue_refs(issue):
-    text = model.section(issue.get("body") or "", "근거")
+def evidence(body):
+    text = model.section(body or "", "근거")
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     return set(re.findall(rf"(?<![\w./-])(?:{REF}|{DECISION}|{LEGACY})(?![\w./-])", text, re.ASCII))
+
+
+def objective_id(goal):
+    number = goal["number"]
+    model.require(type(number) is int and number > 0, "Milestone 번호 확인")
+    return f"M-{number}"
+
+
+def task_refs(issue):
+    refs = issue_refs(issue)
+    if issue.get("milestone") is not None:
+        refs.add(objective_id(issue["milestone"]))
+    return refs
+
+
+def issue_refs(issue):
+    return evidence(issue.get("body"))
 
 
 def decision_refs(pr, graph, *, descriptions=None):
@@ -67,14 +84,24 @@ def historical(root, key):
 def attach(graph, root, pulls, issues):
     if pulls is not None:
         graph.update(decisions(pulls, graph))
+    objectives: dict[str, dict] = {}
     for item in issues or []:
         if "pull_request" in item:
             continue
-        for key in issue_refs(item):
+        refs = issue_refs(item)
+        goal = item.get("milestone")
+        if goal is not None:
+            goal_id = objective_id(goal)
+            model.require(objectives.setdefault(goal_id, goal) == goal, f"{goal_id} 내용이 달라 다시 조회하세요")
+            refs.update(evidence(goal.get("description")))
+        for key in refs:
             if re.fullmatch(LEGACY, key) and key not in graph:
-                refs = historical(root, key)
-                if refs and refs <= graph.keys():
-                    graph[key] = refs
+                previous = historical(root, key)
+                if previous and previous <= graph.keys():
+                    graph[key] = previous
+    for goal_id, goal in objectives.items():
+        graph[goal_id] = evidence(goal.get("description")) & graph.keys()
+    return objectives
 
 
 def github(repo, include_closed=False):
@@ -99,6 +126,10 @@ def github(repo, include_closed=False):
             continue
         item = {k: row[k] for k in ("number", "state", "body")}
         item["title"] = row.get("title", "")
+        if row.get("milestone") is not None:
+            goal = row["milestone"]
+            item["milestone"] = {k: goal.get(k) for k in
+                                 ("number", "title", "description", "due_on", "state")}
         item["blocked_by"] = []
         if not include_closed and row.get("issue_dependencies_summary", {}).get("blocked_by") != 0:
             blockers = pages(f"issues/{int(row['number'])}/dependencies/blocked_by?per_page=100")
