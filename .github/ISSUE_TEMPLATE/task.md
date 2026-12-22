@@ -1,19 +1,19 @@
 ---
 name: 업무
-about: 담당 범위와 근거, 완료 조건을 연결합니다.
+about: 팀이 채택한 한 가지 업무를 목표(Milestone)에 연결합니다.
 title: ""
 ---
 
 ## 맡을 범위
-<!-- 담당자는 Assignees, 선행 업무는 Relationships의 Blocked by, 진행 상태는 Projects의 Status에 기록합니다. -->
+<!-- 목표는 Milestone에서 선택합니다. 담당자는 Assignees, 선행 업무는 Relationships의 Blocked by, 진행 상태는 Projects의 Status에 기록합니다. -->
 
 ## 근거
-<!-- 적용되는 항목만 한 줄에 하나씩 입력합니다. 예시 K-201.storage 또는 PR-8/mail -->
+<!-- 목표의 공통 근거를 제외한 업무별 ID만 한 줄에 하나씩 입력합니다. 예시 K-201.storage 또는 PR-8/mail -->
 
 ## 완료 기준
 - [ ] 결과 확인
 
-<!-- 착수 시 Issue 댓글에 작업 시작 · main 전체 SHA와 당시 근거 ID를 한 번 기록합니다. -->
+<!-- 착수 시 Issue 댓글에 작업 시작 · main 전체 SHA와 Milestone 번호·수정 시각, 당시 근거 ID를 한 번 기록합니다. -->
 
 ## 결과와 검증
 <!-- 조건별 검증 결과, 결과물 링크, 시작 후 기준 변경 검토와 검증 SHA를 적습니다. -->

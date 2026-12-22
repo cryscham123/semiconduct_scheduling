@@ -76,7 +76,7 @@ def report(graph, changed, issues):
         if item.get("state") != "open" or "pull_request" in item:
             continue
         number = int(item["number"])
-        refs = gh.issue_refs(item)
+        refs = gh.task_refs(item)
         if refs & affected:
             candidates.add(number)
             print(f"검토 후보 #{number} · 근거 {', '.join(sorted(refs & affected))}")
@@ -99,7 +99,7 @@ def usage(graph, ids, issues, pulls):
             print("업무 미조회")
             continue
         tasks = sorted({int(item["number"]) for item in issues
-                        if "pull_request" not in item and gh.issue_refs(item) & reached})
+                        if "pull_request" not in item and gh.task_refs(item) & reached})
         print(f"인용 업무 {len(tasks)}건", *(f"#{n}" for n in tasks))
 
 
@@ -169,15 +169,17 @@ def render(graph, edges, issues):
         print(f'    {node}["{key}"]')
         if "." in key:
             print(f'    {nodes[key.split(".")[0]]} -->|속성| {node}')
-        if key.startswith(("PR-", "D-")):
+        if key.startswith(("PR-", "D-", "M-")):
+            label = "목표 근거" if key.startswith("M-") else "판단 근거"
             for ref in sorted(graph[key]):
-                print(f'    {nodes[ref]} -->|판단 근거| {node}')
+                print(f'    {nodes[ref]} -->|{label}| {node}')
     for start, kind, end in sorted(edges):
         print(f'    {nodes[start]} -->|{model.LABELS.get(kind, kind)}| {nodes[end]}')
     for number, task in sorted(tasks.items()):
         print(f'    T{number}["Issue #{number}"]')
-        for ref in sorted(gh.issue_refs(task) & graph.keys()):
-            print(f'    {nodes[ref]} -->|업무 근거| T{number}')
+        for ref in sorted(gh.task_refs(task) & graph.keys()):
+            label = "목표에 속한 업무" if ref.startswith("M-") else "업무 근거"
+            print(f'    {nodes[ref]} -->|{label}| T{number}')
         for prior in sorted(set(task.get("blocked_by", [])) & tasks.keys()):
             print(f'    T{prior} -->|선행| T{number}')
     print("```")
@@ -218,9 +220,23 @@ def main():
     if pulls is not None:
         pulls = [pr for pr in pulls if pr.get("merged_at") and pr["base"]["ref"] == gh.DEFAULT_BRANCH
                  and project_pull(root, pr, graph)]
-    gh.attach(graph, root, pulls, issues)
+    objectives = gh.attach(graph, root, pulls, issues)
+    for key, goal in sorted(objectives.items()):
+        description = goal.get("description") or ""
+        missing = [h for h in ("배경", "성공 기준", "근거") if not model.section(description, h)]
+        if missing:
+            print(f"목표 확인 필요 {key} · 누락", *missing)
+        refs = gh.evidence(description)
+        if not refs or refs - graph.keys():
+            print(f"목표 확인 필요 {key} · 근거 누락 또는 알 수 없는 ID", *sorted(refs - graph.keys()))
     if args.action == "lint":
         print(f"구조 검사 통과 · 기록 {len(docs)}개 · 관계 {len(edges)}개")
+        for item in issues or []:
+            if "pull_request" in item or item.get("state") != "open":
+                continue
+            goal = item.get("milestone")
+            if not goal or goal.get("state") != "open":
+                print(f"목표 연결 확인 #{item['number']} · 미지정 또는 닫힌 목표")
         for edge in sorted(edges):
             if edge.kind in ("contradicts", "supersedes", "invalidates"):
                 print("적용 범위 검토", *edge)
