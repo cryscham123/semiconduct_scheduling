@@ -44,7 +44,7 @@ python3 -B viewer/build.py --output "$TEMP_DIR/team-wiki-preview.html"
 
 Python 3.10 이상을 사용한다. TEMP_DIR은 프로젝트 밖의 비어 있는 개인 임시 폴더로 지정한다. 표시 이름은 team-wiki-name.txt에 둔다. GitHub 조회는 `--github OWNER/REPO`를 추가한다. 오프라인에서는 `--issues`에 number, state, body, blocked_by(선행 번호 배열), 선택 항목 milestone(GitHub의 number, title, state, due_on, description)을 담은 배열, `--pulls`에 number, merged_at, base.ref, body를 담은 배열의 파일 경로를 준다. 결과는 공개 폴더 밖에 저장한다.
 
-공개 저장소의 GitHub 설정을 적용하면 Pages에 출처 본문과 지식을 포함한 그래프를 게시한다. GitHub Wiki의 Home은 문서와 결정 이력을 안내한다. 팀원 AI가 [여섯 양식](.agents/skills/team-knowledge/templates)에서 골라 `wiki-pages/`에 설명을 엮는다. [작성과 검토 절차](.agents/skills/team-knowledge/SKILL.md#사람이-읽는-wiki-문서)에 따라 같은 PR에서 근거까지 확인한다. 첫 페이지가 없으면 Home을 한 번 저장한다. 자동 영역 밖의 수기 본문은 유지한다. 각각 TEAM_WIKI_PAGES, TEAM_WIKI_SYNC 저장소 변수로 갱신을 제어한다.
+공개 저장소의 GitHub 설정을 적용하면 Pages에 출처 본문과 지식을 포함한 그래프를 게시한다. GitHub Wiki의 Home은 문서와 결정 이력을 안내한다. 팀원 AI가 [일곱 양식](.agents/skills/team-knowledge/templates)에서 골라 `wiki-pages/`에 설명을 엮는다. [작성과 검토 절차](.agents/skills/team-knowledge/SKILL.md#사람이-읽는-wiki-문서)에 따라 같은 PR에서 근거까지 확인한다. 첫 페이지가 없으면 Home을 한 번 저장한다. 자동 영역 밖의 수기 본문은 유지한다. 각각 TEAM_WIKI_PAGES, TEAM_WIKI_SYNC 저장소 변수로 갱신을 제어한다.
 
 ## 개인 기록
 
